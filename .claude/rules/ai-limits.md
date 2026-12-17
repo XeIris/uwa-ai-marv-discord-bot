@@ -82,15 +82,22 @@ text-only retry after a media failure included, or a fallback text turn silently
 prices.
 
 **No persona is dual-routed today.** Marv — the only invokable persona — runs everything on
-`z-ai/glm-5.3-flash`, which takes `image` and `video` input natively (`mediaInput`) and supports
-`tools`, so club tools, web search and the media-generation tools all work on the one route. Audio
-is deliberately absent from `mediaInput`, and the system prompt says so. The dual-route machinery
-stays because it is the answer whenever a cheap text model can't read attachments; it is just
-unused. (Until 2026-08-28 Marv split `deepseek/deepseek-v4-flash-0731` for text against
+`~deepseek/deepseek-flash-latest`, which takes `image` input natively (`mediaInput`) and supports
+`tools`, so club tools, web search and the media-generation tools all work on the one route. Video
+and audio are deliberately absent from `mediaInput`, and the system prompt says so; attached videos
+were readable on the previous model (`z-ai/glm-5.3-flash`, 2026-08-28 to 2026-12-17) and no longer
+are. The dual-route machinery stays because it is the answer whenever a cheap text model can't read
+attachments; it is just unused. (Until 2026-08-28 Marv split `deepseek/deepseek-v4-flash-0731` for text against
 `openai/gpt-5.6-luna` for images, because DeepSeek V4 Flash is text-only on OpenRouter.)
 
-**GLM is Marv's model only.** The internal personas (`Summarizer`, `TitleGen`) and the `defaults`
-block still run `deepseek/deepseek-v4-flash-0731` — they are text-only jobs where the cheaper slug
+**The leading `~` is part of the id.** It marks an OpenRouter "latest" alias:
+`~deepseek/deepseek-flash-latest` works, `deepseek/deepseek-flash-latest` 400s as an invalid model.
+The alias floats — OpenRouter re-points it at each new DeepSeek Flash (`deepseek-v4.1-flash-1214` when this was written) — so
+behaviour, price and modalities can change with no commit here. If Marv changes character overnight,
+check the `model` field of a raw response first; pinning that dated slug is the fix.
+
+**The alias is Marv's model only.** The internal personas (`Summarizer`, `TitleGen`) and the
+`defaults` block still run `deepseek/deepseek-v4-flash-0731` — they are text-only jobs where the cheaper slug
 is the whole point, so don't sweep them onto Marv's model.
 
 Marv's `providerRouting` is down to **one field, `data_collection: "deny"`** — and that field is a
@@ -102,11 +109,12 @@ slug's ~28-endpoint price spread and went with it. Consequence to know: nothing 
 endpoint that supports `tools`, so if club tools or web search start silently vanishing from
 replies, `require_parameters: true` is the first thing to add back.
 
-`CONTEXT_LIMITS['z-ai/glm-5.3-flash']` in `utils/tokenizer.ts` is **128k** against a real ~1.3M
-window — capped deliberately, not by ignorance: no Discord conversation comes near 128k, and the
-asymmetry favours a low cap (costs trimmed history) over a high one (costs the whole reply to a
-400). DeepSeek stays at 256k for the same shape of reason: it advertises 1M but the smallest of its
-~28 endpoints serve 256k, and it now runs on default routing.
+`CONTEXT_LIMITS['~deepseek/deepseek-flash-latest']` in `utils/tokenizer.ts` is **128k** against
+an advertised ~1M window — capped deliberately, not by ignorance: no Discord conversation comes near
+128k, and the asymmetry favours a low cap (costs trimmed history) over a high one (costs the whole
+reply to a 400). The internal personas' DeepSeek V4 Flash stays at 256k for the same shape of
+reason: it advertises 1M but the smallest of its ~28 endpoints serve 256k, and it now runs on
+default routing.
 
 `reasoning` / `visionReasoning` are the same idea for OpenRouter's `reasoning` body field. Marv sets
 `{ "enabled": false }`: a chat model otherwise spends seconds and bills its thinking as completion
@@ -114,7 +122,8 @@ tokens for no gain on a one-line answer, and tool calling is unaffected either w
 composing turn is exempt** — the request builder skips the override once `musicGuideRead` is set,
 because working out an arrangement is the one place thinking pays for itself.
 
-GLM 5.3 Flash bills at **0.54x/1.79x** ($0.15/M in, $0.50/M out, list); DeepSeek V4 Flash stays at
+DeepSeek Flash Latest bills at **0.43x/1.71x** ($0.12/M in, $0.48/M out — the top of the band Marv's
+`data_collection: "deny"` routing was measured landing on, 2026-12-17); DeepSeek V4 Flash stays at
 **0.29x/0.64x** ($0.08/M in, $0.18/M out, pegged to the 5th-cheapest of its endpoint spread). Any
 promotional discount OpenRouter is running is deliberately not priced in, per the rule above.
 `AiUsage.cost` still ignores provider-side prompt caching, so it remains an upper bound.

@@ -13,6 +13,10 @@ describe('creditsForTokens', () => {
     expect(creditsForTokens('some/unknown-model', 1000, 500)).toBe(1500);
   });
 
+  test('bills deepseek-flash-latest at 0.43x in / 1.71x out ($0.12/M in, $0.48/M out)', () => {
+    expect(creditsForTokens('~deepseek/deepseek-flash-latest', 100000, 50000)).toBeCloseTo(128500, 6);
+  });
+
   test('bills glm-5.3-flash at 0.54x in / 1.79x out ($0.15/M in, $0.50/M out)', () => {
     expect(creditsForTokens('z-ai/glm-5.3-flash', 100000, 50000)).toBeCloseTo(143500, 6);
   });

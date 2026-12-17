@@ -108,15 +108,15 @@ export interface Persona {
    * Omitted/false = no media input.
    *
    * With `visionModel` set this describes the **vision** model, not `model` —
-   * see resolveTurnModel. Marv's model reads media itself, so it sets no
+   * see resolveTurnModel. Marv's model reads images itself, so it sets no
    * vision route and this describes `model`.
    */
   mediaInput?: boolean | MediaKind[];
   /**
    * Dual routing: the model to use for turns that carry attachments the chat
    * model must actually see. Only needed when `model` is text-only — no
-   * configured persona uses it today, since Marv's model reads images and
-   * video itself. openrouter only; omitted means every turn uses `model`.
+   * configured persona uses it today, since Marv's model reads images
+   * itself. openrouter only; omitted means every turn uses `model`.
    */
   visionModel?: string;
   /** Provider routing for `visionModel`; `providerRouting` covers `model`. */

@@ -36,9 +36,11 @@ const CONTEXT_LIMITS: Record<string, number> = {
   // OpenRouter models
   // Calibration further narrows the effective budget based on real usage.
   'nvidia/nemotron-3-ultra-550b-a55b:free': 1_000_000,
-  // Marv's model. The model actually serves ~1.3M, but the budget is capped here
-  // deliberately: no Discord conversation comes near 128k, and a low cap only
-  // costs trimmed history while a high one risks a 400 that costs the reply.
+  // Marv's model. It advertises ~1M (smallest endpoint 256k), but the budget is
+  // capped here deliberately: no Discord conversation comes near 128k, and a low
+  // cap only costs trimmed history while a high one risks a 400 that costs the
+  // reply. The alias can also be re-pointed without notice, so leave headroom.
+  '~deepseek/deepseek-flash-latest': 128_000,
   'z-ai/glm-5.3-flash': 128_000,
   // Internal personas (Summarizer, TitleGen) and the config default. The slug
   // advertises 1M, but it runs on default routing across ~28 endpoints and the

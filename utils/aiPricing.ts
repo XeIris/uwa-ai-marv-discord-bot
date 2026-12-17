@@ -23,9 +23,14 @@ interface ModelMultipliers {
 // Multipliers per live OpenRouter pricing ($0.28/M = 1x). Models not listed here
 // bill at 1x/1x (identical to the old raw-token accounting).
 const MODEL_MULTIPLIERS: Record<string, ModelMultipliers> = {
-  // $0.15/M in, $0.50/M out — Marv's model, text and media alike. Any
-  // promotional/sale rate OpenRouter is running is deliberately NOT priced in
-  // here; these track list price.
+  // $0.12/M in, $0.48/M out — Marv's model, text and images alike. The leading
+  // `~` is part of the id. It is an alias OpenRouter re-points at the newest
+  // DeepSeek Flash, served by ~50 endpoints spanning $0.02-$0.80 in and
+  // $0.20-$3.20 out, so there is no single true rate; pegged to the top of the
+  // band Marv's routing was measured landing on. Re-check when the alias moves.
+  '~deepseek/deepseek-flash-latest': { input: 0.43, output: 1.71 },
+  // $0.15/M in, $0.50/M out. Any promotional/sale rate OpenRouter is running is
+  // deliberately NOT priced in here; these track list price.
   'z-ai/glm-5.3-flash': { input: 0.54, output: 1.79 },
   // $0.08/M in, $0.18/M out. Runs the internal personas (Summarizer, TitleGen)
   // and the config default. The slug is served by ~28 endpoints spanning
